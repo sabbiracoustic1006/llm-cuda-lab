@@ -23,6 +23,7 @@ the optimizer step. The part that makes each method what it is runs in my kernel
 | `kernels/lora.cu` | LoRA forward `s (x A^T) B^T` and its backward pass |
 | `kernels/logprob.cu` | log-probability of the chosen token and its gradient (cross-entropy) |
 | `kernels/dpo.cu` | sum of token log-probs per answer, DPO loss and gradient |
+| `rl_coding/kernels/grpo.cu` | GRPO: group-relative advantage, clipped loss + KL and its gradient |
 
 ## Results
 
@@ -71,6 +72,22 @@ writes 4 continuations for each of 1,500 review openings. A sentiment classifier
 
 Share of positive continuations on 200 new openings (greedy, same classifier):
 **68.0% before, 98.5% after.**
+
+### 5. GRPO for a coding model (`rl_coding/train_grpo.py`)
+
+The model writes 8 answers for each MBPP problem. A sandbox runs each answer against the tests, and the share of
+passed tests is the reward. GRPO compares each answer with the mean of its own group.
+80 steps, LoRA rank 16, one T4 GPU, 1.8 hours.
+
+| | Before | After 80 steps |
+|---|---|---|
+| Held-out MBPP problems solved (500, one greedy answer) | 267 (53.4%) | 294 (58.8%) |
+
+Training fixed 46 problems and broke 19. One run, one seed.
+The prompt format is my own, so the score does not compare with published MBPP scores.
+Details, limits and examples: [`rl_coding/RESULTS.md`](rl_coding/RESULTS.md).
+
+![GRPO training curve](rl_coding/results/grpo_curve.png)
 
 ### Speed of the simple kernels (`bench_kernels.py`)
 
