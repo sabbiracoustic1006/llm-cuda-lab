@@ -137,17 +137,17 @@ class QuantLinearFn(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, x, q, scales, group_size, shape):
-        W = dequantize(q, scales, 4, group_size, shape).to(x.dtype)
-        ctx.q = q
+        W = dequantize(q, scales, 4, group_size, shape).to(x.dtype)     # Rebuild the full-size weights from 4 bits
+        ctx.q = q                                                       # Keep only the packed bytes for the backward pass
         ctx.scales = scales
         ctx.group_size = group_size
         ctx.shape = shape
-        return x @ W.T
+        return x @ W.T                                                  # Use W once. It is freed when this function returns
 
     @staticmethod
     def backward(ctx, g):
-        W = dequantize(ctx.q, ctx.scales, 4, ctx.group_size, ctx.shape).to(g.dtype)
-        return g @ W, None, None, None, None
+        W = dequantize(ctx.q, ctx.scales, 4, ctx.group_size, ctx.shape).to(g.dtype)   # Rebuild the weights a second time
+        return g @ W, None, None, None, None                            # Gradient for x only. The 4-bit weights do not learn
 
 
 # ---------------------------------------------------------------- DPO

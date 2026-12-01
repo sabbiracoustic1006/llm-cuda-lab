@@ -1,83 +1,161 @@
-// Weight quantization kernels: FP32 <-> INT8 and FP32 <-> packed INT4.
-// Same ideas as chapter "Quantization" of the book "CUDA for LLMs" (fp32_int8.cu, fp32_int4.cu,
-// tensorwise.cu, groupwise.cu, channelwise.cu), written here for real LLM weight matrices.
-//
-// One rule covers all three granularities of the book:
-//     scale of weight i  =  scales[i / group_size]
-//   group_size = all weights of the matrix   -> tensor-wise  (1 scale)
-//   group_size = weights of one output row   -> channel-wise (1 scale per row)
-//   group_size = 128                         -> group-wise   (1 scale per 128 weights)
+/**
+ * @file quant.cu
+ * @brief Weight quantization for LLM weight matrices: FP32 <-> INT8 and FP32 <-> packed INT4.
+ *
+ * Symmetric quantization, as in the chapter "Quantization" of the book "CUDA for LLMs":
+ *
+ *     quantized = clamp(round(weight / scale), -qmax, qmax)        qmax = 127 (INT8) or 7 (INT4)
+ *     weight   ~= quantized * scale
+ *     scale     = (largest |weight| of the group) / qmax
+ *
+ * One rule covers the three granularities of the book. The scale of weight i is
+ *
+ *     scales[i / group_size]
+ *
+ *   group_size = all weights of the matrix   -> tensor-wise  (1 scale)
+ *   group_size = weights of one output row   -> channel-wise (1 scale per row)
+ *   group_size = 128                         -> group-wise   (1 scale per 128 weights)
+ */
 #include <cuda_runtime.h>
 #include <math.h>
 #include <stdint.h>
 
 typedef long long i64;
 
-// ---- scales: scale = (largest |w| in the group) / qmax ----------------------------------------
-// One thread per group. It walks over its own weights.
-__global__ void group_absmax(const float* w, float* out, i64 group_size, i64 n, i64 n_groups) {
-    i64 g = (i64)blockIdx.x * blockDim.x + threadIdx.x;
-    if (g >= n_groups) return;
-    i64 start = g * group_size;
-    i64 end = start + group_size;
-    if (end > n) end = n;
-    float m = 0.0f;
-    for (i64 i = start; i < end; i++) m = fmaxf(m, fabsf(w[i]));
-    out[g] = m;
+/**
+ * @brief Largest absolute weight of each group.
+ *
+ * @param weights      Input FP32 weights, flat.
+ * @param absmax       Output, one value per group.
+ * @param group_size   Number of neighbouring weights that share one scale.
+ * @param num_weights  Total number of weights.
+ * @param num_groups   Number of groups.
+ */
+__global__ void group_absmax(const float* weights, float* absmax, i64 group_size, i64 num_weights, i64 num_groups) {
+    i64 group = (i64)blockIdx.x * blockDim.x + threadIdx.x;     // One thread per group
+    if (group >= num_groups) return;
+
+    i64 first = group * group_size;                             // This group owns weights [first, last)
+    i64 last = first + group_size;
+    if (last > num_weights) last = num_weights;                 // The last group can be shorter
+
+    float largest = 0.0f;
+    for (i64 i = first; i < last; i++) {
+        largest = fmaxf(largest, fabsf(weights[i]));            // Walk the group, keep the largest |w|
+    }
+    absmax[group] = largest;
 }
 
-__global__ void absmax_to_scale(float* s, float qmax, i64 n_groups) {
-    i64 g = (i64)blockIdx.x * blockDim.x + threadIdx.x;
-    if (g >= n_groups) return;
-    s[g] = fmaxf(s[g], 1e-12f) / qmax;
+/**
+ * @brief Turns the largest absolute weight of each group into its scale, in place.
+ *
+ * @param scales      In: largest |weight| per group. Out: scale per group.
+ * @param qmax        Largest integer level: 127 for INT8, 7 for INT4.
+ * @param num_groups  Number of groups.
+ */
+__global__ void absmax_to_scale(float* scales, float qmax, i64 num_groups) {
+    i64 group = (i64)blockIdx.x * blockDim.x + threadIdx.x;
+    if (group >= num_groups) return;
+
+    scales[group] = fmaxf(scales[group], 1e-12f) / qmax;        // A group of zeros must not give scale 0
 }
 
-// ---- INT8: one weight per byte, range [-127, 127] ----------------------------------------------
-__global__ void quantize_int8(const float* w, int8_t* q, const float* scales, i64 group_size, i64 n) {
-    i64 i = (i64)blockIdx.x * blockDim.x + threadIdx.x;
-    if (i >= n) return;
-    float v = w[i] / scales[i / group_size];
-    v = fmaxf(fminf(v, 127.0f), -127.0f);
-    q[i] = (int8_t)roundf(v);
+/**
+ * @brief FP32 -> INT8. One weight per byte, levels -127 ... 127.
+ *
+ * @param weights      Input FP32 weights.
+ * @param quantized    Output INT8 weights.
+ * @param scales       One scale per group.
+ * @param group_size   Number of neighbouring weights that share one scale.
+ * @param num_weights  Total number of weights.
+ */
+__global__ void quantize_int8(const float* weights, int8_t* quantized, const float* scales, i64 group_size, i64 num_weights) {
+    i64 idx = (i64)blockIdx.x * blockDim.x + threadIdx.x;       // One thread per weight
+    if (idx >= num_weights) return;
+
+    float scale = scales[idx / group_size];                     // The scale of this weight's group
+    float scaled = weights[idx] / scale;                        // Map the weight to the integer range
+    scaled = fmaxf(fminf(scaled, 127.0f), -127.0f);             // Clamp to [-127, 127]
+    quantized[idx] = (int8_t)roundf(scaled);                    // Round to the nearest level
 }
 
-__global__ void dequantize_int8(const int8_t* q, float* w, const float* scales, i64 group_size, i64 n) {
-    i64 i = (i64)blockIdx.x * blockDim.x + threadIdx.x;
-    if (i >= n) return;
-    w[i] = (float)q[i] * scales[i / group_size];
+/**
+ * @brief INT8 -> FP32.
+ *
+ * @param quantized    Input INT8 weights.
+ * @param weights      Output FP32 weights.
+ * @param scales       The scales used by quantize_int8.
+ * @param group_size   Number of neighbouring weights that share one scale.
+ * @param num_weights  Total number of weights.
+ */
+__global__ void dequantize_int8(const int8_t* quantized, float* weights, const float* scales, i64 group_size, i64 num_weights) {
+    i64 idx = (i64)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= num_weights) return;
+
+    weights[idx] = (float)quantized[idx] * scales[idx / group_size];
 }
 
-// ---- INT4: two weights per byte, range [-7, 7] --------------------------------------------------
-__device__ int8_t to_int4(float w, float scale) {
-    float v = w / scale;
-    v = fmaxf(fminf(v, 7.0f), -7.0f);
-    return (int8_t)roundf(v);
+/**
+ * @brief One FP32 weight -> one 4-bit level in -7 ... 7.
+ */
+__device__ int8_t to_int4(float weight, float scale) {
+    float scaled = weight / scale;
+    scaled = fmaxf(fminf(scaled, 7.0f), -7.0f);
+    return (int8_t)roundf(scaled);
 }
 
-// One thread packs weights 2j and 2j+1 into byte j: first weight in the high 4 bits.
-__global__ void quantize_int4_packed(const float* w, uint8_t* q, const float* scales, i64 group_size, i64 n) {
-    i64 j = (i64)blockIdx.x * blockDim.x + threadIdx.x;
-    if (j >= (n + 1) / 2) return;
-    i64 a = 2 * j;
-    i64 b = 2 * j + 1;
-    int8_t qa = to_int4(w[a], scales[a / group_size]);
-    int8_t qb = 0;
-    if (b < n) qb = to_int4(w[b], scales[b / group_size]);
-    q[j] = (uint8_t)(((qa & 0x0F) << 4) | (qb & 0x0F));
+/**
+ * @brief FP32 -> packed INT4. Two weights per byte, levels -7 ... 7.
+ *
+ * Byte j holds weight 2j in its high 4 bits and weight 2j + 1 in its low 4 bits.
+ *
+ * @param weights      Input FP32 weights.
+ * @param packed       Output bytes, (num_weights + 1) / 2 of them.
+ * @param scales       One scale per group.
+ * @param group_size   Number of neighbouring weights that share one scale.
+ * @param num_weights  Total number of weights.
+ */
+__global__ void quantize_int4_packed(const float* weights, uint8_t* packed, const float* scales, i64 group_size, i64 num_weights) {
+    i64 byte = (i64)blockIdx.x * blockDim.x + threadIdx.x;      // One thread per output byte
+    if (byte >= (num_weights + 1) / 2) return;
+
+    i64 first = 2 * byte;                                       // The two weights that share this byte
+    i64 second = 2 * byte + 1;
+
+    int8_t high = to_int4(weights[first], scales[first / group_size]);
+    int8_t low = 0;
+    if (second < num_weights) {                                 // An odd count leaves the last half empty
+        low = to_int4(weights[second], scales[second / group_size]);
+    }
+
+    packed[byte] = (uint8_t)(((high & 0x0F) << 4) | (low & 0x0F));   // Keep 4 bits of each, first weight on top
 }
 
-// One thread unpacks byte j into weights 2j and 2j+1.
-__global__ void dequantize_int4_packed(const uint8_t* q, float* w, const float* scales, i64 group_size, i64 n) {
-    i64 j = (i64)blockIdx.x * blockDim.x + threadIdx.x;
-    if (j >= (n + 1) / 2) return;
-    i64 a = 2 * j;
-    i64 b = 2 * j + 1;
-    int8_t qa = (int8_t)(q[j] >> 4);
-    int8_t qb = (int8_t)(q[j] & 0x0F);
-    if (qa & 0x08) qa |= 0xF0;          // sign extension: 4-bit negative -> 8-bit negative
-    if (qb & 0x08) qb |= 0xF0;
-    w[a] = (float)qa * scales[a / group_size];
-    if (b < n) w[b] = (float)qb * scales[b / group_size];
+/**
+ * @brief Packed INT4 -> FP32.
+ *
+ * @param packed       Input bytes from quantize_int4_packed.
+ * @param weights      Output FP32 weights.
+ * @param scales       The scales used by quantize_int4_packed.
+ * @param group_size   Number of neighbouring weights that share one scale.
+ * @param num_weights  Total number of weights.
+ */
+__global__ void dequantize_int4_packed(const uint8_t* packed, float* weights, const float* scales, i64 group_size, i64 num_weights) {
+    i64 byte = (i64)blockIdx.x * blockDim.x + threadIdx.x;      // One thread per input byte
+    if (byte >= (num_weights + 1) / 2) return;
+
+    i64 first = 2 * byte;
+    i64 second = 2 * byte + 1;
+
+    int8_t high = (int8_t)(packed[byte] >> 4);                  // Upper 4 bits = first weight
+    int8_t low = (int8_t)(packed[byte] & 0x0F);                 // Lower 4 bits = second weight
+    if (high & 0x08) high |= 0xF0;                              // Sign extension: a 4-bit negative becomes an 8-bit negative
+    if (low & 0x08) low |= 0xF0;
+
+    weights[first] = (float)high * scales[first / group_size];  // Back to FP32 with the scale of the group
+    if (second < num_weights) {
+        weights[second] = (float)low * scales[second / group_size];
+    }
 }
 
 // ---- host functions (called from Python with raw GPU pointers) ----------------------------------
