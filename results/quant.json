@@ -1,0 +1,90 @@
+{
+ "model": "Qwen/Qwen2.5-3B-Instruct",
+ "gpu": "NVIDIA L4",
+ "torch": "2.14.1+cu130",
+ "params_billion": 3.086,
+ "quantized_weights_billion": 2.775,
+ "eval": "WikiText-2 test, first 40920 tokens, windows of 1024",
+ "rows": [
+  {
+   "name": "FP16 (baseline)",
+   "bits": 16,
+   "granularity": "-",
+   "bits_per_weight": 16.0,
+   "size_gb": 5.168,
+   "rel_error": 0.0,
+   "perplexity": 9.556,
+   "seconds": 0.0
+  },
+  {
+   "name": "INT8 tensor",
+   "bits": 8,
+   "granularity": "tensor",
+   "bits_per_weight": 8.0,
+   "size_gb": 2.584,
+   "rel_error": 0.05984,
+   "perplexity": 9.905,
+   "seconds": 0.24
+  },
+  {
+   "name": "INT8 channel",
+   "bits": 8,
+   "granularity": "channel",
+   "bits_per_weight": 8.012,
+   "size_gb": 2.588,
+   "rel_error": 0.01034,
+   "perplexity": 9.596,
+   "seconds": 0.22
+  },
+  {
+   "name": "INT8 group128",
+   "bits": 8,
+   "granularity": "group128",
+   "bits_per_weight": 8.25,
+   "size_gb": 2.665,
+   "rel_error": 0.00693,
+   "perplexity": 9.563,
+   "seconds": 0.18
+  },
+  {
+   "name": "INT4 tensor",
+   "bits": 4,
+   "granularity": "tensor",
+   "bits_per_weight": 4.0,
+   "size_gb": 1.292,
+   "rel_error": 0.8205,
+   "perplexity": 228328029.439,
+   "seconds": 0.23
+  },
+  {
+   "name": "INT4 channel",
+   "bits": 4,
+   "granularity": "channel",
+   "bits_per_weight": 4.012,
+   "size_gb": 1.296,
+   "rel_error": 0.18351,
+   "perplexity": 1475252.991,
+   "seconds": 0.21
+  },
+  {
+   "name": "INT4 group128",
+   "bits": 4,
+   "granularity": "group128",
+   "bits_per_weight": 4.25,
+   "size_gb": 1.373,
+   "rel_error": 0.12506,
+   "perplexity": 15.153,
+   "seconds": 0.17
+  },
+  {
+   "name": "INT4 group32",
+   "bits": 4,
+   "granularity": "group32",
+   "bits_per_weight": 5.0,
+   "size_gb": 1.615,
+   "rel_error": 0.10077,
+   "perplexity": 12.062,
+   "seconds": 0.16
+  }
+ ]
+}

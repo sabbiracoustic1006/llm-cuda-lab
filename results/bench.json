@@ -1,0 +1,20 @@
+{
+ "gpu": "NVIDIA L4",
+ "rows": [
+  {
+   "what": "LoRA forward + backward, one layer (1880 tokens, d 2048, rank 8)",
+   "ours_ms": 0.714,
+   "pytorch_ms": 0.613
+  },
+  {
+   "what": "token log-prob forward + backward (48 tokens, vocabulary 151,936)",
+   "ours_ms": 15.023,
+   "pytorch_ms": 0.738
+  },
+  {
+   "what": "INT4 quantize + dequantize, 22.5 M weights, group 128 (PyTorch side: no bit packing)",
+   "ours_ms": 1.398,
+   "pytorch_ms": 4.221
+  }
+ ]
+}

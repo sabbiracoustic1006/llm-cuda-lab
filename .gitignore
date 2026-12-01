@@ -1,0 +1,7 @@
+__pycache__/
+build/
+logs/
+*.log
+*.so
+*.tgz
+.DS_Store

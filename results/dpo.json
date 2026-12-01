@@ -1,0 +1,1272 @@
+{
+ "model": "Qwen/Qwen2.5-3B-Instruct",
+ "judge": "siebert/sentiment-roberta-large-english",
+ "gpu": "NVIDIA L4",
+ "benchmark": "IMDb controlled sentiment (as in the DPO paper, small)",
+ "train_prefixes": 1500,
+ "pairs": 599,
+ "test_prefixes": 200,
+ "steps": 300,
+ "batch_pairs": 4,
+ "beta": 0.1,
+ "lr": 0.0001,
+ "new_tokens": 40,
+ "lora": {
+  "rank": 8,
+  "alpha": 16,
+  "targets": [
+   "q_proj",
+   "v_proj"
+  ]
+ },
+ "train_minutes": 2.9,
+ "evals": [
+  {
+   "step": 0,
+   "positive_score": 0.6807,
+   "positive_share": 0.68
+  },
+  {
+   "step": 50,
+   "positive_score": 0.7217,
+   "positive_share": 0.725
+  },
+  {
+   "step": 100,
+   "positive_score": 0.7878,
+   "positive_share": 0.79
+  },
+  {
+   "step": 150,
+   "positive_score": 0.9434,
+   "positive_share": 0.945
+  },
+  {
+   "step": 200,
+   "positive_score": 0.9637,
+   "positive_share": 0.965
+  },
+  {
+   "step": 250,
+   "positive_score": 0.9637,
+   "positive_share": 0.965
+  },
+  {
+   "step": 300,
+   "positive_score": 0.9836,
+   "positive_share": 0.985
+  }
+ ],
+ "loss_log": [
+  {
+   "step": 1,
+   "loss": 0.7046
+  },
+  {
+   "step": 2,
+   "loss": 0.6958
+  },
+  {
+   "step": 3,
+   "loss": 0.6764
+  },
+  {
+   "step": 4,
+   "loss": 0.6939
+  },
+  {
+   "step": 5,
+   "loss": 0.6734
+  },
+  {
+   "step": 6,
+   "loss": 0.6973
+  },
+  {
+   "step": 7,
+   "loss": 0.6853
+  },
+  {
+   "step": 8,
+   "loss": 0.7083
+  },
+  {
+   "step": 9,
+   "loss": 0.7107
+  },
+  {
+   "step": 10,
+   "loss": 0.6782
+  },
+  {
+   "step": 11,
+   "loss": 0.6826
+  },
+  {
+   "step": 12,
+   "loss": 0.6817
+  },
+  {
+   "step": 13,
+   "loss": 0.6808
+  },
+  {
+   "step": 14,
+   "loss": 0.681
+  },
+  {
+   "step": 15,
+   "loss": 0.6808
+  },
+  {
+   "step": 16,
+   "loss": 0.6894
+  },
+  {
+   "step": 17,
+   "loss": 0.6838
+  },
+  {
+   "step": 18,
+   "loss": 0.7108
+  },
+  {
+   "step": 19,
+   "loss": 0.7148
+  },
+  {
+   "step": 20,
+   "loss": 0.6908
+  },
+  {
+   "step": 21,
+   "loss": 0.7046
+  },
+  {
+   "step": 22,
+   "loss": 0.6808
+  },
+  {
+   "step": 23,
+   "loss": 0.6839
+  },
+  {
+   "step": 24,
+   "loss": 0.6961
+  },
+  {
+   "step": 25,
+   "loss": 0.6822
+  },
+  {
+   "step": 26,
+   "loss": 0.6762
+  },
+  {
+   "step": 27,
+   "loss": 0.6791
+  },
+  {
+   "step": 28,
+   "loss": 0.7043
+  },
+  {
+   "step": 29,
+   "loss": 0.6845
+  },
+  {
+   "step": 30,
+   "loss": 0.6964
+  },
+  {
+   "step": 31,
+   "loss": 0.6696
+  },
+  {
+   "step": 32,
+   "loss": 0.6862
+  },
+  {
+   "step": 33,
+   "loss": 0.6684
+  },
+  {
+   "step": 34,
+   "loss": 0.6813
+  },
+  {
+   "step": 35,
+   "loss": 0.6841
+  },
+  {
+   "step": 36,
+   "loss": 0.6705
+  },
+  {
+   "step": 37,
+   "loss": 0.664
+  },
+  {
+   "step": 38,
+   "loss": 0.6755
+  },
+  {
+   "step": 39,
+   "loss": 0.6839
+  },
+  {
+   "step": 40,
+   "loss": 0.6813
+  },
+  {
+   "step": 41,
+   "loss": 0.6623
+  },
+  {
+   "step": 42,
+   "loss": 0.6912
+  },
+  {
+   "step": 43,
+   "loss": 0.7109
+  },
+  {
+   "step": 44,
+   "loss": 0.671
+  },
+  {
+   "step": 45,
+   "loss": 0.6879
+  },
+  {
+   "step": 46,
+   "loss": 0.6635
+  },
+  {
+   "step": 47,
+   "loss": 0.7005
+  },
+  {
+   "step": 48,
+   "loss": 0.6717
+  },
+  {
+   "step": 49,
+   "loss": 0.7113
+  },
+  {
+   "step": 50,
+   "loss": 0.6681
+  },
+  {
+   "step": 51,
+   "loss": 0.6844
+  },
+  {
+   "step": 52,
+   "loss": 0.6897
+  },
+  {
+   "step": 53,
+   "loss": 0.6606
+  },
+  {
+   "step": 54,
+   "loss": 0.6645
+  },
+  {
+   "step": 55,
+   "loss": 0.6924
+  },
+  {
+   "step": 56,
+   "loss": 0.6593
+  },
+  {
+   "step": 57,
+   "loss": 0.671
+  },
+  {
+   "step": 58,
+   "loss": 0.671
+  },
+  {
+   "step": 59,
+   "loss": 0.6351
+  },
+  {
+   "step": 60,
+   "loss": 0.6741
+  },
+  {
+   "step": 61,
+   "loss": 0.6793
+  },
+  {
+   "step": 62,
+   "loss": 0.6367
+  },
+  {
+   "step": 63,
+   "loss": 0.6574
+  },
+  {
+   "step": 64,
+   "loss": 0.6227
+  },
+  {
+   "step": 65,
+   "loss": 0.7027
+  },
+  {
+   "step": 66,
+   "loss": 0.6746
+  },
+  {
+   "step": 67,
+   "loss": 0.6555
+  },
+  {
+   "step": 68,
+   "loss": 0.665
+  },
+  {
+   "step": 69,
+   "loss": 0.6655
+  },
+  {
+   "step": 70,
+   "loss": 0.6454
+  },
+  {
+   "step": 71,
+   "loss": 0.6476
+  },
+  {
+   "step": 72,
+   "loss": 0.6592
+  },
+  {
+   "step": 73,
+   "loss": 0.6146
+  },
+  {
+   "step": 74,
+   "loss": 0.6012
+  },
+  {
+   "step": 75,
+   "loss": 0.669
+  },
+  {
+   "step": 76,
+   "loss": 0.6888
+  },
+  {
+   "step": 77,
+   "loss": 0.6456
+  },
+  {
+   "step": 78,
+   "loss": 0.646
+  },
+  {
+   "step": 79,
+   "loss": 0.6766
+  },
+  {
+   "step": 80,
+   "loss": 0.6334
+  },
+  {
+   "step": 81,
+   "loss": 0.6381
+  },
+  {
+   "step": 82,
+   "loss": 0.6349
+  },
+  {
+   "step": 83,
+   "loss": 0.638
+  },
+  {
+   "step": 84,
+   "loss": 0.6161
+  },
+  {
+   "step": 85,
+   "loss": 0.6265
+  },
+  {
+   "step": 86,
+   "loss": 0.5431
+  },
+  {
+   "step": 87,
+   "loss": 0.6718
+  },
+  {
+   "step": 88,
+   "loss": 0.5665
+  },
+  {
+   "step": 89,
+   "loss": 0.655
+  },
+  {
+   "step": 90,
+   "loss": 0.6639
+  },
+  {
+   "step": 91,
+   "loss": 0.6292
+  },
+  {
+   "step": 92,
+   "loss": 0.6435
+  },
+  {
+   "step": 93,
+   "loss": 0.613
+  },
+  {
+   "step": 94,
+   "loss": 0.6086
+  },
+  {
+   "step": 95,
+   "loss": 0.6176
+  },
+  {
+   "step": 96,
+   "loss": 0.599
+  },
+  {
+   "step": 97,
+   "loss": 0.6747
+  },
+  {
+   "step": 98,
+   "loss": 0.6645
+  },
+  {
+   "step": 99,
+   "loss": 0.6374
+  },
+  {
+   "step": 100,
+   "loss": 0.6438
+  },
+  {
+   "step": 101,
+   "loss": 0.589
+  },
+  {
+   "step": 102,
+   "loss": 0.5786
+  },
+  {
+   "step": 103,
+   "loss": 0.569
+  },
+  {
+   "step": 104,
+   "loss": 0.6236
+  },
+  {
+   "step": 105,
+   "loss": 0.5357
+  },
+  {
+   "step": 106,
+   "loss": 0.4616
+  },
+  {
+   "step": 107,
+   "loss": 0.5438
+  },
+  {
+   "step": 108,
+   "loss": 0.5405
+  },
+  {
+   "step": 109,
+   "loss": 0.4521
+  },
+  {
+   "step": 110,
+   "loss": 0.4967
+  },
+  {
+   "step": 111,
+   "loss": 0.591
+  },
+  {
+   "step": 112,
+   "loss": 0.4712
+  },
+  {
+   "step": 113,
+   "loss": 0.5516
+  },
+  {
+   "step": 114,
+   "loss": 0.5806
+  },
+  {
+   "step": 115,
+   "loss": 0.5475
+  },
+  {
+   "step": 116,
+   "loss": 0.4448
+  },
+  {
+   "step": 117,
+   "loss": 0.5468
+  },
+  {
+   "step": 118,
+   "loss": 0.5297
+  },
+  {
+   "step": 119,
+   "loss": 0.4251
+  },
+  {
+   "step": 120,
+   "loss": 0.5405
+  },
+  {
+   "step": 121,
+   "loss": 0.5007
+  },
+  {
+   "step": 122,
+   "loss": 0.4913
+  },
+  {
+   "step": 123,
+   "loss": 0.4932
+  },
+  {
+   "step": 124,
+   "loss": 0.3213
+  },
+  {
+   "step": 125,
+   "loss": 0.6105
+  },
+  {
+   "step": 126,
+   "loss": 0.4795
+  },
+  {
+   "step": 127,
+   "loss": 0.4786
+  },
+  {
+   "step": 128,
+   "loss": 0.35
+  },
+  {
+   "step": 129,
+   "loss": 0.6293
+  },
+  {
+   "step": 130,
+   "loss": 0.3706
+  },
+  {
+   "step": 131,
+   "loss": 0.2976
+  },
+  {
+   "step": 132,
+   "loss": 0.3428
+  },
+  {
+   "step": 133,
+   "loss": 0.3294
+  },
+  {
+   "step": 134,
+   "loss": 0.4089
+  },
+  {
+   "step": 135,
+   "loss": 0.3233
+  },
+  {
+   "step": 136,
+   "loss": 0.4233
+  },
+  {
+   "step": 137,
+   "loss": 0.3836
+  },
+  {
+   "step": 138,
+   "loss": 0.3487
+  },
+  {
+   "step": 139,
+   "loss": 0.4692
+  },
+  {
+   "step": 140,
+   "loss": 0.3378
+  },
+  {
+   "step": 141,
+   "loss": 0.3754
+  },
+  {
+   "step": 142,
+   "loss": 0.3409
+  },
+  {
+   "step": 143,
+   "loss": 0.1978
+  },
+  {
+   "step": 144,
+   "loss": 0.4682
+  },
+  {
+   "step": 145,
+   "loss": 0.3633
+  },
+  {
+   "step": 146,
+   "loss": 0.3525
+  },
+  {
+   "step": 147,
+   "loss": 0.2722
+  },
+  {
+   "step": 148,
+   "loss": 0.237
+  },
+  {
+   "step": 149,
+   "loss": 0.358
+  },
+  {
+   "step": 150,
+   "loss": 0.2478
+  },
+  {
+   "step": 151,
+   "loss": 0.1086
+  },
+  {
+   "step": 152,
+   "loss": 0.2451
+  },
+  {
+   "step": 153,
+   "loss": 0.6332
+  },
+  {
+   "step": 154,
+   "loss": 0.4685
+  },
+  {
+   "step": 155,
+   "loss": 0.181
+  },
+  {
+   "step": 156,
+   "loss": 0.592
+  },
+  {
+   "step": 157,
+   "loss": 0.2551
+  },
+  {
+   "step": 158,
+   "loss": 0.3675
+  },
+  {
+   "step": 159,
+   "loss": 0.7519
+  },
+  {
+   "step": 160,
+   "loss": 0.2971
+  },
+  {
+   "step": 161,
+   "loss": 0.0761
+  },
+  {
+   "step": 162,
+   "loss": 0.4052
+  },
+  {
+   "step": 163,
+   "loss": 0.5248
+  },
+  {
+   "step": 164,
+   "loss": 0.1856
+  },
+  {
+   "step": 165,
+   "loss": 0.3113
+  },
+  {
+   "step": 166,
+   "loss": 0.3792
+  },
+  {
+   "step": 167,
+   "loss": 0.6196
+  },
+  {
+   "step": 168,
+   "loss": 0.1758
+  },
+  {
+   "step": 169,
+   "loss": 0.3658
+  },
+  {
+   "step": 170,
+   "loss": 0.3397
+  },
+  {
+   "step": 171,
+   "loss": 0.3023
+  },
+  {
+   "step": 172,
+   "loss": 0.0848
+  },
+  {
+   "step": 173,
+   "loss": 0.1594
+  },
+  {
+   "step": 174,
+   "loss": 0.2237
+  },
+  {
+   "step": 175,
+   "loss": 0.2297
+  },
+  {
+   "step": 176,
+   "loss": 0.2843
+  },
+  {
+   "step": 177,
+   "loss": 0.4384
+  },
+  {
+   "step": 178,
+   "loss": 0.4102
+  },
+  {
+   "step": 179,
+   "loss": 0.0592
+  },
+  {
+   "step": 180,
+   "loss": 0.1714
+  },
+  {
+   "step": 181,
+   "loss": 0.2411
+  },
+  {
+   "step": 182,
+   "loss": 0.5091
+  },
+  {
+   "step": 183,
+   "loss": 0.2432
+  },
+  {
+   "step": 184,
+   "loss": 0.3863
+  },
+  {
+   "step": 185,
+   "loss": 0.2128
+  },
+  {
+   "step": 186,
+   "loss": 0.1301
+  },
+  {
+   "step": 187,
+   "loss": 0.0925
+  },
+  {
+   "step": 188,
+   "loss": 0.3946
+  },
+  {
+   "step": 189,
+   "loss": 0.3705
+  },
+  {
+   "step": 190,
+   "loss": 0.3833
+  },
+  {
+   "step": 191,
+   "loss": 0.1606
+  },
+  {
+   "step": 192,
+   "loss": 0.4395
+  },
+  {
+   "step": 193,
+   "loss": 0.476
+  },
+  {
+   "step": 194,
+   "loss": 0.1758
+  },
+  {
+   "step": 195,
+   "loss": 0.5001
+  },
+  {
+   "step": 196,
+   "loss": 0.3765
+  },
+  {
+   "step": 197,
+   "loss": 0.0555
+  },
+  {
+   "step": 198,
+   "loss": 0.1582
+  },
+  {
+   "step": 199,
+   "loss": 0.4215
+  },
+  {
+   "step": 200,
+   "loss": 0.3286
+  },
+  {
+   "step": 201,
+   "loss": 0.2213
+  },
+  {
+   "step": 202,
+   "loss": 0.3857
+  },
+  {
+   "step": 203,
+   "loss": 0.346
+  },
+  {
+   "step": 204,
+   "loss": 0.1252
+  },
+  {
+   "step": 205,
+   "loss": 0.3306
+  },
+  {
+   "step": 206,
+   "loss": 0.3571
+  },
+  {
+   "step": 207,
+   "loss": 0.936
+  },
+  {
+   "step": 208,
+   "loss": 0.1465
+  },
+  {
+   "step": 209,
+   "loss": 0.0324
+  },
+  {
+   "step": 210,
+   "loss": 0.1705
+  },
+  {
+   "step": 211,
+   "loss": 0.2981
+  },
+  {
+   "step": 212,
+   "loss": 0.0557
+  },
+  {
+   "step": 213,
+   "loss": 0.2758
+  },
+  {
+   "step": 214,
+   "loss": 0.1558
+  },
+  {
+   "step": 215,
+   "loss": 0.5187
+  },
+  {
+   "step": 216,
+   "loss": 0.5551
+  },
+  {
+   "step": 217,
+   "loss": 0.342
+  },
+  {
+   "step": 218,
+   "loss": 0.1843
+  },
+  {
+   "step": 219,
+   "loss": 0.2186
+  },
+  {
+   "step": 220,
+   "loss": 0.3826
+  },
+  {
+   "step": 221,
+   "loss": 0.0817
+  },
+  {
+   "step": 222,
+   "loss": 0.2329
+  },
+  {
+   "step": 223,
+   "loss": 0.1549
+  },
+  {
+   "step": 224,
+   "loss": 0.0916
+  },
+  {
+   "step": 225,
+   "loss": 0.2834
+  },
+  {
+   "step": 226,
+   "loss": 0.1839
+  },
+  {
+   "step": 227,
+   "loss": 0.3439
+  },
+  {
+   "step": 228,
+   "loss": 0.3566
+  },
+  {
+   "step": 229,
+   "loss": 0.2024
+  },
+  {
+   "step": 230,
+   "loss": 0.2438
+  },
+  {
+   "step": 231,
+   "loss": 0.1849
+  },
+  {
+   "step": 232,
+   "loss": 0.3333
+  },
+  {
+   "step": 233,
+   "loss": 0.1307
+  },
+  {
+   "step": 234,
+   "loss": 0.2533
+  },
+  {
+   "step": 235,
+   "loss": 0.2968
+  },
+  {
+   "step": 236,
+   "loss": 0.1011
+  },
+  {
+   "step": 237,
+   "loss": 0.0747
+  },
+  {
+   "step": 238,
+   "loss": 0.1588
+  },
+  {
+   "step": 239,
+   "loss": 0.1129
+  },
+  {
+   "step": 240,
+   "loss": 0.2878
+  },
+  {
+   "step": 241,
+   "loss": 0.0878
+  },
+  {
+   "step": 242,
+   "loss": 0.2455
+  },
+  {
+   "step": 243,
+   "loss": 0.2219
+  },
+  {
+   "step": 244,
+   "loss": 0.3296
+  },
+  {
+   "step": 245,
+   "loss": 0.0471
+  },
+  {
+   "step": 246,
+   "loss": 0.386
+  },
+  {
+   "step": 247,
+   "loss": 0.1932
+  },
+  {
+   "step": 248,
+   "loss": 0.2797
+  },
+  {
+   "step": 249,
+   "loss": 0.2627
+  },
+  {
+   "step": 250,
+   "loss": 0.1553
+  },
+  {
+   "step": 251,
+   "loss": 0.0643
+  },
+  {
+   "step": 252,
+   "loss": 0.1862
+  },
+  {
+   "step": 253,
+   "loss": 0.403
+  },
+  {
+   "step": 254,
+   "loss": 0.3141
+  },
+  {
+   "step": 255,
+   "loss": 0.1799
+  },
+  {
+   "step": 256,
+   "loss": 0.4937
+  },
+  {
+   "step": 257,
+   "loss": 0.0805
+  },
+  {
+   "step": 258,
+   "loss": 0.0283
+  },
+  {
+   "step": 259,
+   "loss": 0.1716
+  },
+  {
+   "step": 260,
+   "loss": 0.2865
+  },
+  {
+   "step": 261,
+   "loss": 0.3352
+  },
+  {
+   "step": 262,
+   "loss": 0.0727
+  },
+  {
+   "step": 263,
+   "loss": 0.1493
+  },
+  {
+   "step": 264,
+   "loss": 0.4892
+  },
+  {
+   "step": 265,
+   "loss": 0.1087
+  },
+  {
+   "step": 266,
+   "loss": 0.135
+  },
+  {
+   "step": 267,
+   "loss": 0.1552
+  },
+  {
+   "step": 268,
+   "loss": 0.1534
+  },
+  {
+   "step": 269,
+   "loss": 0.0448
+  },
+  {
+   "step": 270,
+   "loss": 0.4729
+  },
+  {
+   "step": 271,
+   "loss": 0.0405
+  },
+  {
+   "step": 272,
+   "loss": 0.1025
+  },
+  {
+   "step": 273,
+   "loss": 0.123
+  },
+  {
+   "step": 274,
+   "loss": 0.0802
+  },
+  {
+   "step": 275,
+   "loss": 0.537
+  },
+  {
+   "step": 276,
+   "loss": 0.2575
+  },
+  {
+   "step": 277,
+   "loss": 0.1844
+  },
+  {
+   "step": 278,
+   "loss": 0.1415
+  },
+  {
+   "step": 279,
+   "loss": 0.2313
+  },
+  {
+   "step": 280,
+   "loss": 0.0269
+  },
+  {
+   "step": 281,
+   "loss": 0.2723
+  },
+  {
+   "step": 282,
+   "loss": 0.0271
+  },
+  {
+   "step": 283,
+   "loss": 0.0684
+  },
+  {
+   "step": 284,
+   "loss": 0.1241
+  },
+  {
+   "step": 285,
+   "loss": 0.2451
+  },
+  {
+   "step": 286,
+   "loss": 0.1011
+  },
+  {
+   "step": 287,
+   "loss": 0.2672
+  },
+  {
+   "step": 288,
+   "loss": 0.142
+  },
+  {
+   "step": 289,
+   "loss": 0.1011
+  },
+  {
+   "step": 290,
+   "loss": 0.1164
+  },
+  {
+   "step": 291,
+   "loss": 0.142
+  },
+  {
+   "step": 292,
+   "loss": 0.2133
+  },
+  {
+   "step": 293,
+   "loss": 0.0189
+  },
+  {
+   "step": 294,
+   "loss": 0.2224
+  },
+  {
+   "step": 295,
+   "loss": 0.0469
+  },
+  {
+   "step": 296,
+   "loss": 0.1171
+  },
+  {
+   "step": 297,
+   "loss": 0.1126
+  },
+  {
+   "step": 298,
+   "loss": 0.0491
+  },
+  {
+   "step": 299,
+   "loss": 0.2017
+  },
+  {
+   "step": 300,
+   "loss": 0.0156
+  }
+ ],
+ "examples_before": [
+  "This movie was awesome. It's a documentary about how surfing is a way of life, and it shows the different types of surfers and their different ways of living. I really enjoyed it because it showed me that there are so many different types of people who",
+  "When the Italians and Miles O'keeffe work together nothing can go wrong. The Italian is a master of the art of cooking, while Miles is a master of the art of making people laugh. Together they create a show that is a feast for the eyes and",
+  "Forget what I said about Emeril. Rachael Ray is the best! She's got a great show and she's got a great personality. I love her cooking, but I also love her personality. She's so down to earth and funny. I think that"
+ ],
+ "examples_after": [
+  "This movie was awesome. It's a documentary about how surfing has evolved over the years, but it's also a great story of friendship and adventure. The cinematography is amazing and the music is perfect. I loved it! Highly recommend.\nThat sounds like a",
+  "When the Italians and Miles O'keeffe work together nothing can go wrong. This is a great film, with a great story, great performances and a wonderful score. It's a bit of a romantic comedy but it has heart and depth. I loved it.\n",
+  "Forget what I said about Emeril. Rachael Ray is the new hotness in cooking! She's got a great show and she's fun to watch. Her recipes are easy to follow and her energy is contagious. I've made several of her recipes and they"
+ ]
+}
